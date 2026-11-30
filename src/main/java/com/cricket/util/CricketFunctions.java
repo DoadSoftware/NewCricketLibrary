@@ -261,7 +261,7 @@ public class CricketFunctions {
 	public static List<Map<String, String>> readExcel(File file) throws IOException {
 	    List<Map<String, String>> rows = new ArrayList<>();
 	    DataFormatter fmt = new DataFormatter();
-	    try (FileInputStream in = new FileInputStream(file); HSSFWorkbook wb = new HSSFWorkbook(in)) {
+	    try (FileInputStream in = new FileInputStream(file); Workbook wb = WorkbookFactory.create(in)) {
 	        Sheet sh = wb.getSheetAt(0);
 	        Row head = sh.getRow(0);
 	        for (int r = 1; r <= sh.getLastRowNum(); r++) {
@@ -280,15 +280,33 @@ public class CricketFunctions {
 	
 	public static List<Map<String, String>> readExcelsData(MatchAllData matchAllData) throws IOException {
 	    String name = matchAllData.getMatch().getMatchFileName().replace(".json", "");
-	    File f = new File(CricketUtil.EXCELS_DIRECTORY + name + ".xls");
-	    if (!f.isFile()) f = new File(CricketUtil.EXCELS_DIRECTORY + name.replace("_", " ") + ".xls");
-	    if (!f.isFile()) return new ArrayList<>();
+	    File f = null;
+	    for (String n : new String[] { name, name.replace("_", " ") }) {
+	        for (String ext : new String[] { ".xlsx", ".xls" }) {
+	            File c = new File(CricketUtil.EXCELS_DIRECTORY + n + ext);
+	            if (c.isFile()) { f = c; break; }
+	        }
+	        if (f != null) break;
+	    }
+	    if (f == null) return new ArrayList<>();
 
 	    List<Map<String, String>> rows = CricketFunctions.readExcel(f);
 	    rows.removeIf(m -> m.get("PromptText").isEmpty() || !m.get("ShowThisStats").equalsIgnoreCase("TRUE"));
-	    rows.forEach(m -> m.put("prompt", m.get("PromptText")));   // the JS dropdown uses "prompt" and "order"
+	    rows.forEach(m -> m.put("prompt", m.get("PromptText")));
 	    return rows;
 	}
+	
+//	public static List<Map<String, String>> readExcelsData(MatchAllData matchAllData) throws IOException {
+//	    String name = matchAllData.getMatch().getMatchFileName().replace(".json", "");
+//	    File f = new File(CricketUtil.EXCELS_DIRECTORY + name + ".xls");
+//	    if (!f.isFile()) f = new File(CricketUtil.EXCELS_DIRECTORY + name.replace("_", " ") + ".xls");
+//	    if (!f.isFile()) return new ArrayList<>();
+//
+//	    List<Map<String, String>> rows = CricketFunctions.readExcel(f);
+//	    rows.removeIf(m -> m.get("PromptText").isEmpty() || !m.get("ShowThisStats").equalsIgnoreCase("TRUE"));
+//	    rows.forEach(m -> m.put("prompt", m.get("PromptText")));   // the JS dropdown uses "prompt" and "order"
+//	    return rows;
+//	}
 	
 	public static String LocalTime() {
 		String formattedTime = "";
@@ -5522,10 +5540,11 @@ public class CricketFunctions {
 //							}
 							break;
 						default:
-							resultToShow = CricketFunctions.AssembleMultiLanguageData("", "", multiLanguageDb, match.getMatch().getMatchResult().split(",")[1], 
-									"", null, resultToShow.size() + 1, resultToShow);
-							resultToShow = CricketFunctions.AssembleMultiLanguageData(CricketUtil.DICTIONARY, "", multiLanguageDb, winText + " BY RUN" + 
-									Plural(Integer.valueOf(match.getMatch().getMatchResult().split(",")[1])), "", null, resultToShow.size() + 1, resultToShow);
+//							resultToShow = CricketFunctions.AssembleMultiLanguageData("", "", multiLanguageDb, match.getMatch().getMatchResult().split(",")[1], 
+//									"", null, resultToShow.size() + 1, resultToShow);
+							resultToShow = CricketFunctions.AssembleMultiLanguageData(CricketUtil.DICTIONARY,"",multiLanguageDb,winText + " BY RUN" + 
+									Plural(Integer.valueOf(match.getMatch().getMatchResult().split(",")[1])),"",
+								    Collections.singletonList(String.valueOf(match.getMatch().getMatchResult().split(",")[1])),resultToShow.size() + 1,resultToShow);
 							break;
 						}
 					} else if (match.getMatch().getMatchResult().toUpperCase().contains(CricketUtil.WICKET)) {
@@ -5541,10 +5560,12 @@ public class CricketFunctions {
 //							}
 							break;
 						default:
-							resultToShow = CricketFunctions.AssembleMultiLanguageData("", "", multiLanguageDb, match.getMatch().getMatchResult().split(",")[1], 
-									"", null, resultToShow.size() + 1, resultToShow);
-							resultToShow = CricketFunctions.AssembleMultiLanguageData(CricketUtil.DICTIONARY, "", multiLanguageDb, winText + " BY WICKET" 
-									+ Plural(Integer.valueOf(match.getMatch().getMatchResult().split(",")[1])), "", null, resultToShow.size() + 1, resultToShow);
+//							resultToShow = CricketFunctions.AssembleMultiLanguageData("", "", multiLanguageDb, match.getMatch().getMatchResult().split(",")[1], 
+//									"", null, resultToShow.size() + 1, resultToShow);
+							resultToShow = CricketFunctions.AssembleMultiLanguageData(CricketUtil.DICTIONARY,"",multiLanguageDb,winText + " BY WICKET" + 
+									Plural(Integer.valueOf(match.getMatch().getMatchResult().split(",")[1])),"",
+								    Collections.singletonList(String.valueOf(match.getMatch().getMatchResult().split(",")[1])),resultToShow.size() + 1,resultToShow);
+
 							if(ballsRemaining) {
 //								TargetData targetData = GetTargetData(match);
 //								if(targetData.getRemaningBall() > 0) {
@@ -5801,11 +5822,16 @@ public class CricketFunctions {
 												winText + " THE SUPER OVER", "", null, resultToShow.size() + 1, resultToShow);
 									} else {
 										resultToShow = CricketFunctions.AssembleMultiLanguageData(CricketUtil.TEAM, "", multiLanguageDb, batTeamNm, "", null, 1, resultToShow);
-										resultToShow = CricketFunctions.AssembleMultiLanguageData("", "", multiLanguageDb, String.valueOf(CricketFunctions.getWicketsLeft(match,whichInning)), 
-												"", null, resultToShow.size() + 1, resultToShow);
-										resultToShow = CricketFunctions.AssembleMultiLanguageData(CricketUtil.DICTIONARY, "", multiLanguageDb, winText + " BY WICKET" 
-												+ CricketFunctions.Plural(CricketFunctions.getWicketsLeft(match,whichInning)), "", null, resultToShow.size() + 1, resultToShow);
+//										resultToShow = CricketFunctions.AssembleMultiLanguageData("", "", multiLanguageDb, String.valueOf(CricketFunctions.getWicketsLeft(match,whichInning)), 
+//												"", null, resultToShow.size() + 1, resultToShow);
 										
+										resultToShow = CricketFunctions.AssembleMultiLanguageData(CricketUtil.DICTIONARY,"",multiLanguageDb,winText + " BY WICKET" + 
+												Plural(CricketFunctions.getWicketsLeft(match,whichInning)),"",
+											    Collections.singletonList(String.valueOf(CricketFunctions.getWicketsLeft(match,whichInning))),resultToShow.size() + 1,resultToShow);
+										
+//										resultToShow = CricketFunctions.AssembleMultiLanguageData(CricketUtil.DICTIONARY, "", multiLanguageDb, winText + " BY WICKET" 
+//												+ CricketFunctions.Plural(CricketFunctions.getWicketsLeft(match,whichInning)), "", null, resultToShow.size() + 1, resultToShow);
+//										
 //										if(ballsRemaining) {
 //											if(targetData.getRemaningBall() > 0) {
 //												switch(broadcaster) {
@@ -5895,10 +5921,11 @@ public class CricketFunctions {
 												winText + " THE SUPER OVER", "", null, resultToShow.size() + 1, resultToShow);
 									} else {
 										resultToShow = CricketFunctions.AssembleMultiLanguageData(CricketUtil.TEAM, "", multiLanguageDb, bowlTeamNm, "", null, 1, resultToShow);
-										resultToShow = CricketFunctions.AssembleMultiLanguageData("", "", multiLanguageDb, String.valueOf((targetData.getRemaningRuns() - 1)), 
-												"", null, resultToShow.size() + 1, resultToShow);
-										resultToShow = CricketFunctions.AssembleMultiLanguageData(CricketUtil.DICTIONARY, "", multiLanguageDb, winText + " BY RUN" + 
-												Plural(Integer.valueOf((targetData.getRemaningRuns() - 1))), "", null, resultToShow.size() + 1, resultToShow);
+//										resultToShow = CricketFunctions.AssembleMultiLanguageData("", "", multiLanguageDb, String.valueOf((targetData.getRemaningRuns() - 1)), 
+//												"", null, resultToShow.size() + 1, resultToShow);
+										resultToShow = CricketFunctions.AssembleMultiLanguageData(CricketUtil.DICTIONARY,"",multiLanguageDb,winText + " BY RUN" + 
+												Plural(Integer.valueOf((targetData.getRemaningRuns() - 1))),"",
+											    Collections.singletonList(String.valueOf((targetData.getRemaningRuns() - 1))),resultToShow.size() + 1,resultToShow);
 									}
 									targetData.setMatchFinished(true);
 									break;
@@ -6212,22 +6239,32 @@ public class CricketFunctions {
 		
 		List<ForeignLanguageData> resultToShow = new ArrayList<ForeignLanguageData>();
 		List<ForeignLanguageData> foreignLanguageDataList = null;
+		String runs = "",unitValue="";
 		
-		String runs = summary.split("NEED")[1].trim().split("RUNS")[0].trim();
-	    String unitValue = summary.split("FROM")[1].trim().split(unit)[0].trim();
-	    
-	    foreignLanguageDataList = CricketFunctions.AssembleMultiLanguageData(CricketUtil.TEAM, "", multilanguagedata, teamName, "", null, 1, foreignLanguageDataList);
-	    foreignLanguageDataList = CricketFunctions.AssembleMultiLanguageData(CricketUtil.DICTIONARY, "", multilanguagedata, "NEED RUNS TO WIN FROM " + unit, "", 
-	    		Arrays.asList(unitValue, runs), 2, foreignLanguageDataList);
+		if(unit.equalsIgnoreCase("SUPER OVER")) {
+			runs = summary.split("NEED")[1].trim().split("RUNS")[0].trim();
+			
+			foreignLanguageDataList = CricketFunctions.AssembleMultiLanguageData(CricketUtil.TEAM, "", multilanguagedata, teamName, "", null, 1, foreignLanguageDataList);
+			foreignLanguageDataList = CricketFunctions.AssembleMultiLanguageData(CricketUtil.DICTIONARY, "", multilanguagedata, "NEED RUNS TO WIN SUPER OVER", "", 
+		    		Arrays.asList(runs), 2, foreignLanguageDataList);
+		}else {
+			runs = summary.split("NEED")[1].trim().split("RUNS")[0].trim();
+		    unitValue = summary.split("FROM")[1].trim().split(unit)[0].trim();
+		    
+		    foreignLanguageDataList = CricketFunctions.AssembleMultiLanguageData(CricketUtil.TEAM, "", multilanguagedata, teamName, "", null, 1, foreignLanguageDataList);
+		    foreignLanguageDataList = CricketFunctions.AssembleMultiLanguageData(CricketUtil.DICTIONARY, "", multilanguagedata, "NEED RUNS TO WIN FROM " + unit, "", 
+		    		Arrays.asList(unitValue, runs), 2, foreignLanguageDataList);
+		}
+		
+		 ForeignLanguageData merged = CricketFunctions.MergeForeignLanguageDataListToSingleObject(foreignLanguageDataList);
+		    if(targetType != null) {
+		    	merged.setHindiText(merged.getHindiText() + " (" + targetType + ")");
+		    	merged.setTeluguText(merged.getTeluguText() + " (" + targetType + ")");
+		    }
+		    merged.setEnglishText(teamName + " " + summary);
 
-	    ForeignLanguageData merged = CricketFunctions.MergeForeignLanguageDataListToSingleObject(foreignLanguageDataList);
-	    if(targetType != null) {
-	    	merged.setHindiText(merged.getHindiText() + " (" + targetType + ")");
-	        merged.setTeluguText(merged.getTeluguText() + " (" + targetType + ")");
-	    }
-	    merged.setEnglishText(teamName + " " + summary);
-
-	    resultToShow.add(merged);
+		    resultToShow.add(merged);
+		
 	    if(resultToShow.size() > 0) {
 			return MergeForeignLanguageDataListToSingleObject(resultToShow);
 		} else {
@@ -6580,7 +6617,8 @@ public class CricketFunctions {
 					if (InsertText.size() >= 1) {
 						englishTxt = englishTxt.replace(dict.getEnglishSentence(), 
 								InsertText.get(0) + " " + dict.getEnglishSentence());
-					
+						System.out.println("dict.getInsertBeforeFirstHindiText() - " + dict.getInsertBeforeFirstHindiText());
+						System.out.println("InsertText.get(0) - " + InsertText.get(0));
 				        if (dict.getInsertBeforeFirstHindiText() != null && !dict.getInsertBeforeFirstHindiText().isEmpty()) {
 				            hindiTxt = hindiTxt.replace(dict.getInsertBeforeFirstHindiText(), InsertText.get(0) + " " + dict.getInsertBeforeFirstHindiText());
 				        }else {
