@@ -97,6 +97,8 @@ public class Tournament implements Cloneable {
   private int tapeBall_wickets;
   private int tapeBall_dotsBall;
   
+  private String ballToReach50;
+  
   @Transient
   private Player player;
   
@@ -115,6 +117,8 @@ public class Tournament implements Cloneable {
   private List<WagonWheel> sixDistance;
   
   private List<BestStats> ballSpeed;
+  
+  private List<FastestFifty> batsman_fastest_fifty;
 
 public Tournament() {
 	super();
@@ -123,7 +127,7 @@ public Tournament() {
 public Tournament(int playerId, int runs, int fours, int sixes, int innings, int not_out, int thirty, int fifty, int hundreds, int wickets, int runsConceded,
 		int ballsBowled, int ballsFaced, int dots, int threeWicketHaul, int fiveWicketHaul, String notOut, int runs_against_pace, int balls_against_pace,
 		int runs_against_spin, int balls_against_spin, Player player, List<BestStats> batsman_best_Stats, List<BestStats> bowler_best_Stats, 
-		List<BestStats> tapeBall_best_Stats) {
+		List<BestStats> tapeBall_best_Stats,String ballToReach50,List<FastestFifty> batsman_fastest_fifty) {
 	super();
 	this.playerId = playerId;
 	this.runs = runs;
@@ -150,6 +154,8 @@ public Tournament(int playerId, int runs, int fours, int sixes, int innings, int
 	this.batsman_best_Stats = batsman_best_Stats;
 	this.bowler_best_Stats = bowler_best_Stats;
 	this.tapeBall_best_Stats = tapeBall_best_Stats;
+	this.ballToReach50 = ballToReach50;
+	this.batsman_fastest_fifty = batsman_fastest_fifty;
 }
 
 public Tournament(int playerId, int total_dismissal, int other, int caught, int ctAndBowled, int bowled, int run_out,
@@ -256,6 +262,14 @@ public List<BestStats> getBowler_best_Stats() {
 
 public void setBowler_best_Stats(List<BestStats> bowler_best_Stats) {
 	this.bowler_best_Stats = bowler_best_Stats;
+}
+
+public List<FastestFifty> getBatsman_fastest_fifty() {
+	return batsman_fastest_fifty;
+}
+
+public void setBatsman_fastest_fifty(List<FastestFifty> batsman_fastest_fifty) {
+	this.batsman_fastest_fifty = batsman_fastest_fifty;
 }
 
 public int getPlayerId() {
@@ -881,12 +895,40 @@ public void setBallSpeed(List<BestStats> ballSpeed) {
 	this.ballSpeed = ballSpeed;
 }
 
+public String getBallToReach50() {
+	return ballToReach50;
+}
+
+public void setBallToReach50(String ballToReach50) {
+	this.ballToReach50 = ballToReach50;
+}
+
 @Override
 public String toString() {
-	return "Tournament [playerId=" + playerId + ", matches=" + matches + ", runs=" + runs + ", fours=" + fours
-			+ ", sixes=" + sixes + ", wickets=" + wickets + ", runsConceded=" + runsConceded + ", ballsBowled="
-			+ ballsBowled + ", ballsFaced=" + ballsFaced + ", dots=" + dots + ", notOut=" + notOut + ", player="
-			+ player + ", batsman_best_Stats=" + batsman_best_Stats + ", bowler_best_Stats=" + bowler_best_Stats + "]";
+	return "Tournament [playerId=" + playerId + ", matches=" + matches + ", innings=" + innings + ", not_out=" + not_out
+			+ ", runs=" + runs + ", fours=" + fours + ", sixes=" + sixes + ", nines=" + nines + ", thirty=" + thirty
+			+ ", fifty=" + fifty + ", hundreds=" + hundreds + ", wickets=" + wickets + ", runsConceded=" + runsConceded
+			+ ", ballsBowled=" + ballsBowled + ", threeWicketHaul=" + threeWicketHaul + ", fiveWicketHaul="
+			+ fiveWicketHaul + ", ballsFaced=" + ballsFaced + ", dots=" + dots + ", notOut=" + notOut
+			+ ", runs_against_pace=" + runs_against_pace + ", balls_against_pace=" + balls_against_pace
+			+ ", runs_against_spin=" + runs_against_spin + ", balls_against_spin=" + balls_against_spin
+			+ ", total_dismissal=" + total_dismissal + ", other=" + other + ", caught=" + caught + ", ctAndBowled="
+			+ ctAndBowled + ", bowled=" + bowled + ", run_out=" + run_out + ", stumped=" + stumped + ", hit_wicket="
+			+ hit_wicket + ", lbw=" + lbw + ", ducks=" + ducks + ", under_10=" + under_10 + ", ten_to_39=" + ten_to_39
+			+ ", forty_to_49=" + forty_to_49 + ", fifty_to_69=" + fifty_to_69 + ", seventy_to_89=" + seventy_to_89
+			+ ", ninty_to_99=" + ninty_to_99 + ", hundred_to_199=" + hundred_to_199 + ", plus_199=" + plus_199
+			+ ", zero_wickets=" + zero_wickets + ", one_wickets=" + one_wickets + ", two_wickets=" + two_wickets
+			+ ", three_wickets=" + three_wickets + ", four_wickets=" + four_wickets + ", five_wickets=" + five_wickets
+			+ ", six_wickets=" + six_wickets + ", other_bowler=" + other_bowler + ", caught_bowler=" + caught_bowler
+			+ ", ctAndBowled_bowler=" + ctAndBowled_bowler + ", bowled_bowler=" + bowled_bowler + ", stumped_bowler="
+			+ stumped_bowler + ", hit_wicket_bowler=" + hit_wicket_bowler + ", lbw_bowler=" + lbw_bowler
+			+ ", tapeBall_balls=" + tapeBall_balls + ", tapeBall_runs=" + tapeBall_runs + ", tapeBall_wickets="
+			+ tapeBall_wickets + ", tapeBall_dotsBall=" + tapeBall_dotsBall + ", ballToReach50=" + ballToReach50
+			+ ", player=" + player + ", tournament_fours=" + tournament_fours + ", tournament_sixes=" + tournament_sixes
+			+ ", tournament_nines=" + tournament_nines + ", batsman_best_Stats=" + batsman_best_Stats
+			+ ", bowler_best_Stats=" + bowler_best_Stats + ", tapeBall_best_Stats=" + tapeBall_best_Stats
+			+ ", sixDistance=" + sixDistance + ", ballSpeed=" + ballSpeed + ", batsman_fastest_fifty="
+			+ batsman_fastest_fifty + "]";
 }
 
 //@Override
@@ -902,6 +944,8 @@ public String toString() {
 //    }
 //    return clone;
 //}
+
+
 
 @Override
 public Tournament clone() throws CloneNotSupportedException {

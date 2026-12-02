@@ -36,6 +36,8 @@ public class HeadToHeadPlayer implements Cloneable {
   private String imp;
   private int batPosition;
   private int inningNumber;
+  private String fiftyBall;
+  private String hundredBall;
   
   private int tapeBall_balls;
   private int tapeBall_runs;
@@ -55,7 +57,7 @@ public class HeadToHeadPlayer implements Cloneable {
 
 public HeadToHeadPlayer(int playerId, int runs, int ballsFaced, int batdots, int ones, int twos, int threes, int fours, int sixes, int wickets, int runsConceded, int ballsBowled, 
 		int maidens, int balldots, String matchFileName,com.cricket.model.Team team, com.cricket.model.Team opponentTeam, String inningStarted, String dismissed, String venue, 
-		int nines, String imp, int batPosition, int inningNumber) {
+		int nines, String imp, int batPosition, int inningNumber,String fiftyBall,String hundredBall) {
 	super();
 	this.playerId = playerId;
 	this.runs = runs;
@@ -81,6 +83,8 @@ public HeadToHeadPlayer(int playerId, int runs, int ballsFaced, int batdots, int
 	this.imp = imp;
 	this.batPosition = batPosition;
 	this.inningNumber = inningNumber;
+	this.fiftyBall = fiftyBall;
+	this.hundredBall = hundredBall;
 }
 
 public int getPlayerId() {
@@ -462,6 +466,22 @@ public void setInningNumber(int inningNumber) {
 	this.inningNumber = inningNumber;
 }
 
+public String getFiftyBall() {
+	return fiftyBall;
+}
+
+public void setFiftyBall(String fiftyBall) {
+	this.fiftyBall = fiftyBall;
+}
+
+public String getHundredBall() {
+	return hundredBall;
+}
+
+public void setHundredBall(String hundredBall) {
+	this.hundredBall = hundredBall;
+}
+
 @Override
 public HeadToHeadPlayer clone() throws CloneNotSupportedException {
     HeadToHeadPlayer clone = null;
@@ -484,11 +504,11 @@ public String toString() {
 			+ ballsBowled + ", maidens=" + maidens + ", balldots=" + balldots + ", MatchFileName=" + MatchFileName
 			+ ", Team=" + Team + ", OpponentTeam=" + OpponentTeam + ", venue=" + venue + ", inningStarted="
 			+ inningStarted + ", dismissed=" + dismissed + ", imp=" + imp + ", batPosition=" + batPosition
-			+ ", inningNumber=" + inningNumber + ", tapeBall_balls=" + tapeBall_balls + ", tapeBall_runs="
-			+ tapeBall_runs + ", tapeBall_wickets=" + tapeBall_wickets + ", tapeBall_dotsBall=" + tapeBall_dotsBall
-			+ ", cr_balls=" + cr_balls + ", cr_runs=" + cr_runs + ", cr_wickets=" + cr_wickets + ", cr_bouns="
-			+ cr_bouns + ", cr_bouns_type=" + cr_bouns_type + ", sixDistance=" + sixDistance + ", ballSpeed="
-			+ ballSpeed + ", isTeamVsTeam=" + isTeamVsTeam + "]";
+			+ ", inningNumber=" + inningNumber + ", fiftyBall=" + fiftyBall + ", hundredBall=" + hundredBall
+			+ ", tapeBall_balls=" + tapeBall_balls + ", tapeBall_runs=" + tapeBall_runs + ", tapeBall_wickets="
+			+ tapeBall_wickets + ", tapeBall_dotsBall=" + tapeBall_dotsBall + ", cr_balls=" + cr_balls + ", cr_runs="
+			+ cr_runs + ", cr_wickets=" + cr_wickets + ", cr_bouns=" + cr_bouns + ", cr_bouns_type=" + cr_bouns_type
+			+ ", sixDistance=" + sixDistance + ", ballSpeed=" + ballSpeed + ", isTeamVsTeam=" + isTeamVsTeam + "]";
 }
 
 }

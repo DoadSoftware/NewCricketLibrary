@@ -81,6 +81,7 @@ import com.cricket.model.Dictionary;
 import com.cricket.model.DuckWorthLewis;
 import com.cricket.model.Event;
 import com.cricket.model.EventFile;
+import com.cricket.model.FastestFifty;
 import com.cricket.model.FieldersData;
 import com.cricket.model.Fixture;
 import com.cricket.model.ForeignLanguageData;
@@ -4389,8 +4390,10 @@ public class CricketFunctions {
 		lineByLineData.add("| 143 - 146     Imp");
 		lineByLineData.add("| 147 - 150     Position");
 		lineByLineData.add("| 151 - 154     Inning Number");
+		lineByLineData.add("| 155 - 158     Balls Reach To 50");
+		lineByLineData.add("| 159 - 162     Balls Reach To 100");
 		lineByLineData.add("|");
-		lineByLineData.add("| <Match File Name   >< Venue Name       >< Team name        >< Opponent Name    ><BAT><R><B><4><6><F><H><I><D><TN><ON><D><1><2><3><C><S><9><IMP><POS><INN>");
+		lineByLineData.add("| <Match File Name   >< Venue Name       >< Team name        >< Opponent Name    ><BAT><R><B><4><6><F><H><I><D><TN><ON><D><1><2><3><C><S><9><IMP><POS><INN><50s><100s>");
 		
 		//Batting Card
 		
@@ -4461,6 +4464,9 @@ public class CricketFunctions {
 				}
 			    matchDataTxt.insert(147, bc.getBatterPosition());
 			    matchDataTxt.insert(152, inn.getInningNumber());
+			    
+			    matchDataTxt.insert(156, getFastestFifty(bc.getPlayerId(), match.getEventFile().getEvents()));
+			    matchDataTxt.insert(161, getFastestHundred(bc.getPlayerId(), match.getEventFile().getEvents()));
 			    
 			    lineByLineData.add(matchDataTxt.toString());
 			}
@@ -5151,7 +5157,8 @@ public class CricketFunctions {
 							cricketService.getTeams().stream().filter(team -> team.getTeamName4().equalsIgnoreCase(TeamName.get(1))).findAny().orElse(null),
 							headToHead.get(i).substring(106,108).trim(),headToHead.get(i).substring(109,111).trim(),headToHead.get(i).substring(23,42).trim(),
 							Integer.valueOf(headToHead.get(i).substring(137,140).trim()),headToHead.get(i).substring(142,145).trim(), 
-							Integer.valueOf(headToHead.get(i).substring(146,148).trim()),innNumber));
+							Integer.valueOf(headToHead.get(i).substring(146,148).trim()),innNumber,headToHead.get(i).substring(156,158).trim(),
+							headToHead.get(i).substring(161,164).trim()));
 					} catch (Exception e) {
 					
 				}
@@ -5202,7 +5209,7 @@ public class CricketFunctions {
 							Integer.valueOf(headToHead.get(i).substring(99,102).trim()), headToHead.get(i).substring(2,22).trim(), 
 							cricketService.getTeams().stream().filter(team -> team.getTeamName4().equalsIgnoreCase(TeamName.get(0))).findAny().orElse(null),
 							cricketService.getTeams().stream().filter(team -> team.getTeamName4().equalsIgnoreCase(TeamName.get(1))).findAny().orElse(null),
-							"Y", "-", headToHead.get(i).substring(23,42),0,headToHead.get(i).substring(116,119),0, innNumber));
+							"Y", "-", headToHead.get(i).substring(23,42),0,headToHead.get(i).substring(116,119),0, innNumber,"",""));
 					
 					TeamName.clear();
 				}
@@ -7294,6 +7301,16 @@ public class CricketFunctions {
 		return "";
 	}
 	
+	public static FastestFifty getProcessedBatsmanFastFifty(FastestFifty best_fifty) throws JsonMappingException, JsonProcessingException {
+		
+		best_fifty.setBalls(best_fifty.getBalls());
+		if (best_fifty.getPlayer() != null) {
+			best_fifty.setPlayerName(best_fifty.getPlayer().getFull_name());
+        }
+		
+		return best_fifty;
+	}
+
 	public static BestStats getProcessedBatsmanBestStats(BestStats best_stats) throws JsonMappingException, JsonProcessingException {
 		
 		int equation = best_stats.getBestEquation();
@@ -9664,7 +9681,7 @@ public class CricketFunctions {
 										
 										tournament_stats.add(new Tournament(boc.getPlayerId(), 0, 0, 0, 0, 0,0, 0, 0, boc.getWickets(), 
 												boc.getRuns(), 6 * boc.getOvers() + boc.getBalls(), 0, boc.getDots(),0,0,null,0,0,0,0, 
-												boc.getPlayer(), new ArrayList<BestStats>(), new ArrayList<BestStats>(), new ArrayList<BestStats>()));
+												boc.getPlayer(), new ArrayList<BestStats>(), new ArrayList<BestStats>(), new ArrayList<BestStats>(),"",new ArrayList<FastestFifty>()));
 										
 										if(boc.getWickets() >= 3 && boc.getWickets() < 5) {
 											tournament_stats.get(tournament_stats.size() - 1).setThreeWicketHaul(
@@ -9737,7 +9754,7 @@ public class CricketFunctions {
 									}else {
 										tournament_stats.add(new Tournament(bc.getPlayerId(), bc.getRuns(), bc.getFours(), bc.getSixes(), 0, 0, 0, 0,0, 0, 0, 0, 
 												bc.getBalls(), 0,0,0,bc.getStatus(),0,0,0,0, bc.getPlayer(), new ArrayList<BestStats>(), new ArrayList<BestStats>(), 
-												new ArrayList<BestStats>()));
+												new ArrayList<BestStats>(),"",new ArrayList<FastestFifty>()));
 										
 										if(bc.getRuns() >= 30 && bc.getRuns() < 50) {
 											tournament_stats.get(tournament_stats.size() - 1).setThirty(tournament_stats.get(tournament_stats.size() - 1).getThirty() + 1);
@@ -9793,7 +9810,7 @@ public class CricketFunctions {
 								for(Player plyr : mtch.getSetup().getHomeSubstitutes()) {
 //									if(plyr.getImpactPlayer().equalsIgnoreCase(CricketUtil.YES)) {
 										tournament_stats.add(new Tournament(plyr.getPlayerId(), 0, 0, 0, 0, 0,0, 0, 0, 0, 0, 0, 0, 0,0,0,CricketUtil.STILL_TO_BAT,
-												0,0,0,0, plyr, new ArrayList<BestStats>(), new ArrayList<BestStats>(), new ArrayList<BestStats>()));
+												0,0,0,0, plyr, new ArrayList<BestStats>(), new ArrayList<BestStats>(), new ArrayList<BestStats>(),"",new ArrayList<FastestFifty>()));
 //										fielder_found = true;
 //									}
 								}
@@ -9801,7 +9818,7 @@ public class CricketFunctions {
 								for(Player plyr : mtch.getSetup().getAwaySubstitutes()) {
 //									if(plyr.getImpactPlayer().equalsIgnoreCase(CricketUtil.YES)) {
 										tournament_stats.add(new Tournament(plyr.getPlayerId(), 0, 0, 0, 0,0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,CricketUtil.STILL_TO_BAT,
-												0,0,0,0, plyr, new ArrayList<BestStats>(), new ArrayList<BestStats>(), new ArrayList<BestStats>()));
+												0,0,0,0, plyr, new ArrayList<BestStats>(), new ArrayList<BestStats>(), new ArrayList<BestStats>(),"",new ArrayList<FastestFifty>()));
 									}
 //								}
 							}
@@ -9925,7 +9942,7 @@ public class CricketFunctions {
 							}else {
 								past_tournament_stat_clone.add(new Tournament(boc.getPlayerId(), 0, 0,0, 0, 0, 0, 0, 0, boc.getWickets(), boc.getRuns(), 
 										6 * boc.getOvers() + boc.getBalls(), 0, boc.getDots(),0,0,null,0,0,0,0, boc.getPlayer(), new ArrayList<BestStats>(), 
-										new ArrayList<BestStats>(), new ArrayList<BestStats>()));
+										new ArrayList<BestStats>(), new ArrayList<BestStats>(),"",new ArrayList<FastestFifty>()));
 								
 								if(boc.getWickets() >= 3 && boc.getWickets() < 5) {
 									past_tournament_stat_clone.get(past_tournament_stat_clone.size() - 1).setThreeWicketHaul(
@@ -9999,7 +10016,7 @@ public class CricketFunctions {
 						}else {
 							past_tournament_stat_clone.add(new Tournament(bc.getPlayerId(), bc.getRuns(), bc.getFours(), bc.getSixes(), 0, 0, 0,0, 0, 0, 0, 0, 
 									bc.getBalls(),0,0,0,bc.getStatus(),0,0,0,0, bc.getPlayer(), new ArrayList<BestStats>(),new ArrayList<BestStats>(), 
-									new ArrayList<BestStats>()));
+									new ArrayList<BestStats>(),"",new ArrayList<FastestFifty>()));
 							if(bc.getRuns()>= 30 && bc.getRuns() < 50) {
 								past_tournament_stat_clone.get(past_tournament_stat_clone.size() - 1).
 									setThirty(past_tournament_stat_clone.get(past_tournament_stat_clone.size() - 1).getThirty() + 1);
@@ -10060,7 +10077,7 @@ public class CricketFunctions {
 						for(Player plyr : currentMatch.getSetup().getHomeSubstitutes()) {
 //							if(plyr.getImpactPlayer().equalsIgnoreCase(CricketUtil.YES)) {
 								past_tournament_stat_clone.add(new Tournament(plyr.getPlayerId(), 0, 0, 0, 0,0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,CricketUtil.STILL_TO_BAT,
-										0,0,0,0, plyr, new ArrayList<BestStats>(), new ArrayList<BestStats>(), new ArrayList<BestStats>()));
+										0,0,0,0, plyr, new ArrayList<BestStats>(), new ArrayList<BestStats>(), new ArrayList<BestStats>(),"",new ArrayList<FastestFifty>()));
 								//fielder_found = true;
 //							}
 						}
@@ -10068,7 +10085,7 @@ public class CricketFunctions {
 						for(Player plyr : currentMatch.getSetup().getAwaySubstitutes()) {
 //							if(plyr.getImpactPlayer().equalsIgnoreCase(CricketUtil.YES)) {
 								past_tournament_stat_clone.add(new Tournament(plyr.getPlayerId(), 0, 0, 0, 0,0, 0, 0, 0, 0, 0, 0, 0, 0,0,0,CricketUtil.STILL_TO_BAT,
-										0,0,0,0, plyr, new ArrayList<BestStats>(), new ArrayList<BestStats>(), new ArrayList<BestStats>()));
+										0,0,0,0, plyr, new ArrayList<BestStats>(), new ArrayList<BestStats>(), new ArrayList<BestStats>(),"",new ArrayList<FastestFifty>()));
 //							}
 						}
 					}
@@ -10183,6 +10200,9 @@ public class CricketFunctions {
 						tournament_stats.get(playerId).setSixes(tournament_stats.get(playerId).getSixes() + mtch.getSixes());
 						tournament_stats.get(playerId).setNines(tournament_stats.get(playerId).getNines() + mtch.getNines());
 						
+						tournament_stats.get(playerId).getBatsman_fastest_fifty().add(new FastestFifty(mtch.getPlayerId(), mtch.getFiftyBall(),mtch.getOpponentTeam(), null, 
+								mtch.getMatchFileName().replace(".json", ""),cricketService.getPlayer(CricketUtil.PLAYER, String.valueOf(mtch.getPlayerId()))));
+						
 						// Count the match only on the first row of this player for this match
 						if(firstRowForPlayerInMatch) {
 							tournament_stats.get(playerId).setMatches(tournament_stats.get(playerId).getMatches() + 1);
@@ -10271,7 +10291,10 @@ public class CricketFunctions {
 						tournament_stats.add(new Tournament(mtch.getPlayerId(), mtch.getRuns(), mtch.getFours(), mtch.getSixes(), 0, 0, 0, 0, 0, 
 								mtch.getWickets(), mtch.getRunsConceded(), mtch.getBallsBowled(), mtch.getBallsFaced(), mtch.getBalldots(), 
 								0,0,"",0,0,0,0, cricketService.getPlayer(CricketUtil.PLAYER, String.valueOf(mtch.getPlayerId())), 
-								new ArrayList<BestStats>(), new ArrayList<BestStats>(), new ArrayList<BestStats>()));
+								new ArrayList<BestStats>(), new ArrayList<BestStats>(), new ArrayList<BestStats>(),mtch.getFiftyBall(),new ArrayList<FastestFifty>()));
+						
+						tournament_stats.get(tournament_stats.size() - 1).getBatsman_fastest_fifty().add(new FastestFifty(mtch.getPlayerId(), mtch.getFiftyBall(), 
+								mtch.getOpponentTeam(), null, mtch.getMatchFileName().replace(".json", ""),cricketService.getPlayer(CricketUtil.PLAYER, String.valueOf(mtch.getPlayerId()))));
 						
 						tournament_stats.get(tournament_stats.size() - 1).setMatches(tournament_stats.get(tournament_stats.size() - 1).getMatches() + 1);
 						tournament_stats.get(tournament_stats.size() - 1).setNines(tournament_stats.get(tournament_stats.size() - 1).getNines() + mtch.getNines());
@@ -10357,6 +10380,8 @@ public class CricketFunctions {
 						new CricketFunctions.BowlerBestStatsComparator());
 					Collections.sort(tournament_stats.get(tournament_stats.size() - 1).getTapeBall_best_Stats(),
 						new CricketFunctions.BowlerBestStatsComparator());
+					Collections.sort(tournament_stats.get(tournament_stats.size() - 1).getBatsman_fastest_fifty(),
+							new CricketFunctions.BatsmanFastestFiftyComparator());
 				}
 			}
 			return tournament_stats;
@@ -10420,7 +10445,7 @@ public class CricketFunctions {
 		            for (BowlingCard boc : inn.getBowlingCard()) {
 
 		                Tournament t = tournamentMap.computeIfAbsent(boc.getPlayerId(),id -> new Tournament(id, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
-		                			0, 0, 0, null,0, 0, 0, 0, boc.getPlayer(),new ArrayList<>(), new ArrayList<>(), new ArrayList<>()));
+		                			0, 0, 0, null,0, 0, 0, 0, boc.getPlayer(),new ArrayList<>(), new ArrayList<>(), new ArrayList<>(),"", new ArrayList<>()));
 
 		                t.setRunsConceded(t.getRunsConceded() + boc.getRuns());
 		                t.setWickets(t.getWickets() + boc.getWickets());
@@ -10464,7 +10489,7 @@ public class CricketFunctions {
 		            for (BattingCard bc : inn.getBattingCard()) {
 
 		                Tournament t = tournamentMap.computeIfAbsent(bc.getPlayerId(), id -> new Tournament(id, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
-		                			0, 0, 0, bc.getStatus(), 0, 0, 0, 0, bc.getPlayer(),new ArrayList<>(), new ArrayList<>(), new ArrayList<>()));
+		                			0, 0, 0, bc.getStatus(), 0, 0, 0, 0, bc.getPlayer(),new ArrayList<>(), new ArrayList<>(), new ArrayList<>(),"", new ArrayList<>()));
 
 		                t.setRuns(t.getRuns() + bc.getRuns());
 		                t.setBallsFaced(t.getBallsFaced() + bc.getBalls());
@@ -10485,6 +10510,18 @@ public class CricketFunctions {
 
 		                t.getBatsman_best_Stats().add(new BestStats(bc.getPlayerId(),rating,bc.getBalls(),inn.getBowling_team(),
 		                        currentMatch.getSetup().getGround(),matchName,bc.getPlayer(),status));
+		                
+		                
+		             // Fastest fifty for current match
+		                if (t.getBatsman_fastest_fifty() == null) {
+		                    t.setBatsman_fastest_fifty(new ArrayList<>());
+		                }
+		                String fiftyBalls = "-";
+		                if (bc.getRuns() >= 50) {
+		                    fiftyBalls = getFastestFifty(bc.getPlayerId(), currentMatch.getEventFile().getEvents());
+		                }
+		                t.getBatsman_fastest_fifty().add(new FastestFifty(bc.getPlayerId(), fiftyBalls, inn.getBowling_team(),
+		                        currentMatch.getSetup().getGround(), matchName, bc.getPlayer()));
 		                
 		                // Add all six-distance data for this player
 		                List<Wagon> sixes = sixMap.get(bc.getPlayerId());
@@ -10518,6 +10555,7 @@ public class CricketFunctions {
 		        t.getBowler_best_Stats().sort(bowlerComp);
 		        t.getTapeBall_best_Stats().sort(bowlerComp);
 		        t.getBatsman_best_Stats().sort(batsmanComp);
+		        t.getBatsman_fastest_fifty().sort(new CricketFunctions.BatsmanFastestFiftyComparator());
 		    }		    
 		    return new ArrayList<>(tournamentMap.values());
 		}
@@ -11253,6 +11291,29 @@ public class CricketFunctions {
 	    @Override
 	    public int compare(BestStats bc1, BestStats bc2) {
 	    	return Integer.compare(bc2.getChallengeRuns(), bc1.getChallengeRuns());
+	    }
+	}
+	
+	public static class BatsmanFastestFiftyComparator implements Comparator<FastestFifty> {
+	    @Override
+	    public int compare(FastestFifty f1, FastestFifty f2) {
+	        boolean n1 = noFifty(f1.getBalls());
+	        boolean n2 = noFifty(f2.getBalls());
+
+	        if (n1 && n2) return 0;
+	        if (n1) return 1;     // no fifty -> end
+	        if (n2) return -1;
+
+	        return Integer.compare(Integer.parseInt(f1.getBalls().trim()),
+	                               Integer.parseInt(f2.getBalls().trim()));  // lowest balls first
+	    }
+
+	    private static boolean noFifty(String balls) {
+	        if (balls == null) return true;
+	        String b = balls.trim();
+	        if (b.isEmpty() || b.equals("-")) return true;
+	        try { Integer.parseInt(b); return false; }
+	        catch (NumberFormatException ex) { return true; }
 	    }
 	}
 	
@@ -12357,7 +12418,7 @@ public class CricketFunctions {
 									
 									tournament_stats.add(new Tournament(bc.getPlayerId(), bc.getRuns(), bc.getFours(), bc.getSixes(), 0, 0,thirty, fifty, hundreds, 
 											0, 0, 0, bc.getBalls(), 0,0,0,bc.getStatus(),0,0,0,0, bc.getPlayer(), new ArrayList<BestStats>(), new ArrayList<BestStats>(), 
-											new ArrayList<BestStats>()));
+											new ArrayList<BestStats>(),"",new ArrayList<FastestFifty>()));
 									
 									if(bc.getBatsmanInningStarted() != null && bc.getBatsmanInningStarted().equalsIgnoreCase(CricketUtil.YES)) {
 										tournament_stats.get(tournament_stats.size() - 1).setInnings(tournament_stats.get(tournament_stats.size() - 1).getInnings()+1);
@@ -12408,7 +12469,7 @@ public class CricketFunctions {
 									
 									tournament_stats.add(new Tournament(boc.getPlayerId(), 0, 0, 0,0, 0, 0, 0, 0, boc.getWickets(), boc.getRuns(), 
 											6 * boc.getOvers() + boc.getBalls(), 0, boc.getDots(),0,0,null,0,0,0,0, boc.getPlayer(), 
-											new ArrayList<BestStats>(), new ArrayList<BestStats>(), new ArrayList<BestStats>()));
+											new ArrayList<BestStats>(), new ArrayList<BestStats>(), new ArrayList<BestStats>(),"",new ArrayList<FastestFifty>()));
 									
 									tournament_stats.get(tournament_stats.size() - 1).getBowler_best_Stats().add(new BestStats(boc.getPlayerId(), 
 											(1000 * boc.getWickets()) - boc.getRuns(), 6 * boc.getOvers() + boc.getBalls(), inn.getBatting_team(),
@@ -21459,5 +21520,53 @@ public class CricketFunctions {
 	            && e.getEventWasABoundary() != null
 	            && e.getEventWasABoundary().equalsIgnoreCase(CricketUtil.YES);
 	}
+  
+  public static String getFastestFifty(int player_id, List<Event> events)
+  {
+      return getBallsForMilestone(player_id, events, 50);
+  }
+
+  public static String getFastestHundred(int player_id, List<Event> events)
+  {
+      return getBallsForMilestone(player_id, events, 100);
+  }
+
+  // Returns balls faced to reach the milestone (50/100), or "-" if never reached
+  private static String getBallsForMilestone(int player_id, List<Event> events, int milestone)
+  {
+      if ((events != null) && (events.size() > 0)) {
+          int curInning = -1, runs = 0, balls = 0;
+
+          for (int i = 0; i <= events.size() - 1; i++)
+          {
+              Event e = events.get(i);
+              if (e.getEventBatterNo() != player_id) continue;
+
+              if (e.getEventInningNumber() != curInning) {   // new innings -> reset
+                  curInning = e.getEventInningNumber();
+                  runs = 0;
+                  balls = 0;
+              }
+
+              String type  = e.getEventType();
+              String extra = e.getEventExtra() == null ? "" : e.getEventExtra();
+
+              if (type.matches("\\d")) {                     // 0-6: bat runs + ball faced
+                  runs += e.getEventRuns();
+                  balls++;
+              } else if (type.equals("BYE") || type.equals("LEG_BYE") || type.equals("LOG_WICKET")) {
+                  balls++;                                   // ball faced, no bat runs
+              } else if (type.equals("LOG_ANY_BALL") && !extra.equals("WIDE")) {
+                  balls++;                                   // no-ball / run-out etc.
+                  if (extra.equals("NO_BALL")) runs += e.getEventRuns();
+              } else {
+                  continue;                                  // WIDE, CHANGE_BOWLER, end_over...
+              }
+
+              if (runs >= milestone) return String.valueOf(balls);
+          }
+      }
+      return "-";
+  }
   
  }
