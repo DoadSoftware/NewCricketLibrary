@@ -3589,10 +3589,14 @@ public class CricketFunctions {
 			    				match.getEventFile().getEvents().get(i).getEventSubExtraRuns() > 0) {
 			    			if(match.getEventFile().getEvents().get(i).getEventSubExtra().equalsIgnoreCase(CricketUtil.WIDE)||
 			    					match.getEventFile().getEvents().get(i).getEventSubExtra().equalsIgnoreCase(CricketUtil.NO_BALL)) {
+			    				
+			    				this_over_run = match.getEventFile().getEvents().get(i).getEventSubExtraRuns() + this_over;
+			    				
 			    				int runs = (match.getEventFile().getEvents().get(i).getEventRuns() + match.getEventFile().getEvents().get(i).getEventExtraRuns() + 
 			    						match.getEventFile().getEvents().get(i).getEventSubExtraRuns());
 			    				line_txt = addSubString(line_txt,String.valueOf(runs),74);
 			    				this_ball_data = String.valueOf(runs);
+			    				//this_over_run = match.getEventFile().getEvents().get(i).getEventSubExtraRuns() + this_over;
 
 			    			}
 			    		}
@@ -3602,8 +3606,9 @@ public class CricketFunctions {
 			    				if(match.getEventFile().getEvents().get(i).getEventRuns()>0) {
 			    					this_over_run =  match.getEventFile().getEvents().get(i).getEventRuns() + this_over;
 			    					if(match.getEventFile().getEvents().get(i).getEventExtra().equalsIgnoreCase(CricketUtil.NO_BALL)) {
-			    						int runs = (match.getEventFile().getEvents().get(i).getEventExtraRuns() + 
-					    						match.getEventFile().getEvents().get(i).getEventSubExtraRuns());
+//			    						int runs = (match.getEventFile().getEvents().get(i).getEventRuns() + match.getEventFile().getEvents().get(i).getEventExtraRuns() + 
+//					    						match.getEventFile().getEvents().get(i).getEventSubExtraRuns());
+			    						int runs = (match.getEventFile().getEvents().get(i).getEventRuns());
 			    						line_txt = addSubString(line_txt,String.valueOf(runs),74);
 			    					}else {
 			    						int runs = (match.getEventFile().getEvents().get(i).getEventRuns() + match.getEventFile().getEvents().get(i).getEventExtraRuns() + 

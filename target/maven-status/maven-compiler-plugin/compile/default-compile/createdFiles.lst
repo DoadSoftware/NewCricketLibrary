@@ -27,6 +27,7 @@ com\cricket\model\MatchStatsData$ByPosition.class
 com\cricket\model\TargetData.class
 com\cricket\util\CricketFunctions$2.class
 com\cricket\model\MatchStats$VariousStats.class
+com\cricket\util\CricketFunctions$BatsmanFastestFiftyComparator.class
 com\cricket\model\Bugs.class
 com\cricket\model\SubsStatsType.class
 com\Ae_Third_Party_Xml\AE_ScheduledOvers.class
@@ -157,6 +158,7 @@ com\cricket\model\LeagueTable.class
 com\cricket\model\PlayerStatsBucket.class
 com\cricket\model\Speed.class
 com\Ae_Third_Party_Xml\AE_Six_Distance.class
+com\cricket\model\FastestFifty.class
 com\cricket\model\Tournament.class
 com\cricket\model\Gfx$PlayerStat.class
 com\cricket\model\PerformanceBug.class
