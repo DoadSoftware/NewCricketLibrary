@@ -15096,13 +15096,11 @@ public class CricketFunctions {
 	{
 		TargetData targetData = new TargetData();
 		
-		System.out.println("TOTAL = " + match.getMatch().getInning().get(0).getTotalRuns());
-		
 		if(match.getMatch().getInning().get(0).getTotalRuns() > 0 || (6 * match.getMatch().getInning().get(0).getTotalOvers() 
 			+ match.getMatch().getInning().get(0).getTotalBalls()) > 0) 
 		{
 			targetData = new TargetData(GenerateMatchResult(match, teamNameType, broadcaster, SplitSummaryText, ballsRemaining));
-			System.out.println("targetData = " + targetData);
+
 			if(!targetData.getTargetOrResult().trim().isEmpty()) {
 				
 				targetData.setMatchFinished(true);
@@ -17652,11 +17650,8 @@ public class CricketFunctions {
 	    return String.valueOf(count);
 	}
 		
-
-	
 	public static MatchStats getAllEventsStatsMASTER(MatchStats matchStats,Match match, List<Event> events) 
 	{
-		
 		String typeOfStats = "", statsData = "";
 		BowlingCard currentBowlerBC = null;
 		Inning currentInning = null;
@@ -17665,8 +17660,8 @@ public class CricketFunctions {
 		int thisOverRun=0, thisOverWkts=0;
 		String outBatsman = "",notWicketCount= "";
 		typeOfStats = "INNING_COMPARE,";
-		
 		List<Event> Event = new ArrayList<Event>();
+		Set<Integer> usedThisOverSpeedIndexes = new HashSet<>();
 		
 		for (Inning inn : match.getInning()) {
 			if(inn.getInningNumber() == 2 && (inn.getTotalOvers() > 0 || inn.getTotalBalls() > 0 
@@ -17813,8 +17808,62 @@ public class CricketFunctions {
 						        .orElse(null);
 						}
 						
-						if(currentBowlerBC != null && currentBowlerBC.getPlayerId() == events.get(i).getEventBowlerNo()) {
+						if (currentBowlerBC != null && currentBowlerBC.getPlayerId() == events.get(i).getEventBowlerNo()) {
 							
+						    final BowlingCard thisOverBowlerBC = currentBowlerBC;
+						    final Event thisOverEvent = events.get(i);
+						    String eventType = thisOverEvent.getEventType();
+						    String howOut = thisOverEvent.getEventHowOut();
+						    boolean addSpeed = false;
+
+						    switch (eventType) {
+						        case CricketUtil.DOT:
+						        case CricketUtil.ONE:
+						        case CricketUtil.TWO:
+						        case CricketUtil.THREE:
+						        case CricketUtil.FOUR:
+						        case CricketUtil.FIVE:
+						        case CricketUtil.SIX:
+						        case CricketUtil.NINE:
+						        case CricketUtil.LOG_ANY_BALL:
+						        case CricketUtil.NO_BALL:
+						        case CricketUtil.BYE:
+						        case CricketUtil.LEG_BYE:
+						        case CricketUtil.WIDE:
+						        case CricketUtil.PENALTY:
+						            addSpeed = true;
+						            break;
+						        case CricketUtil.LOG_WICKET:
+						            addSpeed = howOut != null
+						                    && !howOut.equalsIgnoreCase(CricketUtil.ABSENT_HURT)
+						                    && !howOut.equalsIgnoreCase(CricketUtil.RETIRED_HURT)
+						                    && !howOut.equalsIgnoreCase(CricketUtil.CONCUSSED);
+						            break;
+						    }
+
+						    if (addSpeed) {
+						    	String speedValue = "";
+
+						    	if (thisOverBowlerBC.getSpeeds() != null) {
+						    	    List<Speed> speeds = thisOverBowlerBC.getSpeeds();
+
+						    	    for (int speedIndex = speeds.size() - 1; speedIndex >= 0; speedIndex--) {
+						    	        Speed candidate = speeds.get(speedIndex);
+
+						    	        if (!usedThisOverSpeedIndexes.contains(speedIndex)
+						    	                && candidate.getInningNumber() == thisOverEvent.getEventInningNumber()
+						    	                && candidate.getInningTotalOver() == thisOverEvent.getEventOverNo()
+						    	                && candidate.getInningTotalBall() == thisOverEvent.getEventBallNo()) {
+						    	            speedValue = candidate.getSpeedValue() == null ? "" : candidate.getSpeedValue();
+						    	            usedThisOverSpeedIndexes.add(speedIndex);
+						    	            break;
+						    	        }
+						    	    }
+						    	}
+
+						    	matchStats.getThisOverSpeeds().add(speedValue);
+						    }
+
 							switch (events.get(i).getEventType()) {
 							
 							case CricketUtil.DOT: case CricketUtil.ONE : case CricketUtil.TWO: case CricketUtil.THREE: 

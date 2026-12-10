@@ -53,6 +53,8 @@ public class MatchStats{
     
     private List<BatterOut> outBatsman;
     
+    private List<String> thisOverSpeeds = new ArrayList<>();
+    
 	public MatchStats() {
 		super();
 		this.overData = new VariousStats();
@@ -83,6 +85,14 @@ public class MatchStats{
         this.outBatsman = new ArrayList<>();
         this.powerPlay1ThisOver = new ArrayList<>();
         this.powerPlay2ThisOver = new ArrayList<>();
+	}
+	
+	public List<String> getThisOverSpeeds() {
+	    return thisOverSpeeds;
+	}
+
+	public void setThisOverSpeeds(List<String> thisOverSpeeds) {
+	    this.thisOverSpeeds = thisOverSpeeds;
 	}
 	
 	public String getTimeLine() {
