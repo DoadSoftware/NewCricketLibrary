@@ -3531,8 +3531,19 @@ public class CricketFunctions {
 	    		line_txt = addSubString(line_txt,over_ball,67 - over_ball.length());
 	    		
 	    		if(match.getEventFile().getEvents().get(i).getEventType().equalsIgnoreCase(CricketUtil.LOG_ANY_BALL)) {
-	    			this_over = match.getEventFile().getEvents().get(i).getEventExtra() == null ? match.getEventFile().getEvents().get(i).getEventSubExtra() == null ? "0" : 
-	    				match.getEventFile().getEvents().get(i).getEventSubExtra() : "0";
+	    			
+	    			Event ev = match.getEventFile().getEvents().get(i);
+
+	    			if(ev.getEventExtra() != null) {
+	    			    this_over = ev.getEventExtra();
+	    			}else if(ev.getEventSubExtra() != null) {
+	    			    this_over = ev.getEventSubExtra();
+	    			}else {
+	    			    this_over = "0";
+	    			}
+	    			
+//	    			this_over = match.getEventFile().getEvents().get(i).getEventExtra() == null ? match.getEventFile().getEvents().get(i).getEventSubExtra() == null ? "0" : 
+//	    				match.getEventFile().getEvents().get(i).getEventSubExtra() : "0";
 	    			if(match.getEventFile().getEvents().get(i).getValueToProcess().contains("penalty")) {
 	    				this_over = "5PENALTY";	
 	    			}
@@ -3592,8 +3603,9 @@ public class CricketFunctions {
 			    				
 			    				this_over_run = match.getEventFile().getEvents().get(i).getEventSubExtraRuns() + this_over;
 			    				
-			    				int runs = (match.getEventFile().getEvents().get(i).getEventRuns() + match.getEventFile().getEvents().get(i).getEventExtraRuns() + 
-			    						match.getEventFile().getEvents().get(i).getEventSubExtraRuns());
+//			    				int runs = (match.getEventFile().getEvents().get(i).getEventRuns() + match.getEventFile().getEvents().get(i).getEventExtraRuns() + 
+//			    						match.getEventFile().getEvents().get(i).getEventSubExtraRuns());
+			    				int runs = (match.getEventFile().getEvents().get(i).getEventSubExtraRuns());
 			    				line_txt = addSubString(line_txt,String.valueOf(runs),74);
 			    				this_ball_data = String.valueOf(runs);
 			    				//this_over_run = match.getEventFile().getEvents().get(i).getEventSubExtraRuns() + this_over;
@@ -3618,8 +3630,9 @@ public class CricketFunctions {
 				    				this_ball_data = match.getEventFile().getEvents().get(i).getEventExtra() + match.getEventFile().getEvents().get(i).getEventRuns();
 				    			}else {
 				    				this_over_run = this_over;
-				    				int runs = (match.getEventFile().getEvents().get(i).getEventRuns() + match.getEventFile().getEvents().get(i).getEventExtraRuns() + 
-				    						match.getEventFile().getEvents().get(i).getEventSubExtraRuns());
+//				    				int runs = (match.getEventFile().getEvents().get(i).getEventRuns() + match.getEventFile().getEvents().get(i).getEventExtraRuns() + 
+//				    						match.getEventFile().getEvents().get(i).getEventSubExtraRuns());
+				    				int runs = (match.getEventFile().getEvents().get(i).getEventSubExtraRuns());
 				    				line_txt = addSubString(line_txt,String.valueOf(runs),74);			    					
 				    				this_ball_data = match.getEventFile().getEvents().get(i).getEventExtra();
 				    			}
