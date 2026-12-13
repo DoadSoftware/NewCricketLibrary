@@ -17674,7 +17674,6 @@ public class CricketFunctions {
 		String outBatsman = "",notWicketCount= "";
 		typeOfStats = "INNING_COMPARE,";
 		List<Event> Event = new ArrayList<Event>();
-		Set<Integer> usedThisOverSpeedIndexes = new HashSet<>();
 		
 		for (Inning inn : match.getInning()) {
 			if(inn.getInningNumber() == 2 && (inn.getTotalOvers() > 0 || inn.getTotalBalls() > 0 
@@ -17801,264 +17800,214 @@ public class CricketFunctions {
 					
 						}
 					}
-			    	//This over
-					if(!typeOfStats.contains("THIS_OVER")) {
-						
-						if (currentBowlerBC == null) {
-						    currentBowlerBC = match.getInning().stream()
-						        .filter(in -> CricketUtil.YES.equalsIgnoreCase(in.getIsCurrentInning()))
-						        .findAny()
-						        .map(in -> {
-						            if (in.getBowlingCard() != null) {
-						                return in.getBowlingCard().stream()
-						                    .filter(bc -> (bc.getStatus().equalsIgnoreCase(CricketUtil.CURRENT + CricketUtil.BOWLER)
-						                                || bc.getStatus().equalsIgnoreCase(CricketUtil.LAST + CricketUtil.BOWLER)))
-						                    .findAny()
-						                    .orElse(null);
-						            }
-						            return null;
-						        })
-						        .orElse(null);
-						}
-						
-						if (currentBowlerBC != null && currentBowlerBC.getPlayerId() == events.get(i).getEventBowlerNo()) {
-							
-						    final BowlingCard thisOverBowlerBC = currentBowlerBC;
-						    final Event thisOverEvent = events.get(i);
-						    String eventType = thisOverEvent.getEventType();
-						    String howOut = thisOverEvent.getEventHowOut();
-						    boolean addSpeed = false;
+					
+					if (!typeOfStats.contains("THIS_OVER")) {
 
-						    switch (eventType) {
-						        case CricketUtil.DOT:
-						        case CricketUtil.ONE:
-						        case CricketUtil.TWO:
-						        case CricketUtil.THREE:
-						        case CricketUtil.FOUR:
-						        case CricketUtil.FIVE:
-						        case CricketUtil.SIX:
-						        case CricketUtil.NINE:
-						        case CricketUtil.LOG_ANY_BALL:
-						        case CricketUtil.NO_BALL:
-						        case CricketUtil.BYE:
-						        case CricketUtil.LEG_BYE:
-						        case CricketUtil.WIDE:
-						        case CricketUtil.PENALTY:
-						            addSpeed = true;
-						            break;
-						        case CricketUtil.LOG_WICKET:
-						            addSpeed = howOut != null
-						                    && !howOut.equalsIgnoreCase(CricketUtil.ABSENT_HURT)
-						                    && !howOut.equalsIgnoreCase(CricketUtil.RETIRED_HURT)
-						                    && !howOut.equalsIgnoreCase(CricketUtil.CONCUSSED);
-						            break;
-						    }
+					    switch (events.get(i).getEventType()) {
+					        case CricketUtil.DOT: case CricketUtil.ONE: case CricketUtil.TWO: case CricketUtil.THREE:
+					        case CricketUtil.FOUR: case CricketUtil.FIVE: case CricketUtil.SIX: case CricketUtil.NINE:
 
-						    if (addSpeed) {
-						    	String speedValue = "";
+					            if (!matchStats.getOverData().getThisOverTxt().isEmpty()) {
+					                matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + ",");
+					            }
 
-						    	if (thisOverBowlerBC.getSpeeds() != null) {
-						    	    List<Speed> speeds = thisOverBowlerBC.getSpeeds();
+					            matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() +
+					                (events.get(i).getEventWasABoundary() != null && events.get(i).getEventWasABoundary().equalsIgnoreCase(CricketUtil.YES)
+					                ? events.get(i).getEventRuns() + "BOUNDARY" : events.get(i).getEventRuns()));
 
-						    	    for (int speedIndex = speeds.size() - 1; speedIndex >= 0; speedIndex--) {
-						    	        Speed candidate = speeds.get(speedIndex);
+					            matchStats.getThisOverSpeeds().add(events.get(i).getEventSpeed() == null ? "" : events.get(i).getEventSpeed());
+					            matchStats.getOverData().setTotalRuns(matchStats.getOverData().getTotalRuns() + events.get(i).getEventRuns());
 
-						    	        if (!usedThisOverSpeedIndexes.contains(speedIndex)
-						    	                && candidate.getInningNumber() == thisOverEvent.getEventInningNumber()
-						    	                && candidate.getInningTotalOver() == thisOverEvent.getEventOverNo()
-						    	                && candidate.getInningTotalBall() == thisOverEvent.getEventBallNo()) {
-						    	            speedValue = candidate.getSpeedValue() == null ? "" : candidate.getSpeedValue();
-						    	            usedThisOverSpeedIndexes.add(speedIndex);
-						    	            break;
-						    	        }
-						    	    }
-						    	}
+					            break;
 
-						    	matchStats.getThisOverSpeeds().add(speedValue);
-						    }
+					        case CricketUtil.LOG_ANY_BALL:
 
-							switch (events.get(i).getEventType()) {
-							
-							case CricketUtil.DOT: case CricketUtil.ONE : case CricketUtil.TWO: case CricketUtil.THREE: 
-							case CricketUtil.FOUR: case CricketUtil.FIVE: case CricketUtil.SIX: case CricketUtil.NINE:
-								
-								if(!typeOfStats.contains("THIS_OVER")) {
-							    	if(!matchStats.getOverData().getThisOverTxt().isEmpty()) {
-							    		matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + ",");
-							    	}
-							    	matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + 
-							    		    (events.get(i).getEventWasABoundary() != null && events.get(i).getEventWasABoundary().equalsIgnoreCase(CricketUtil.YES) 
-							    		    ? events.get(i).getEventRuns()+"BOUNDARY"  : events.get(i).getEventRuns()));
+					            matchStats.getOverData().setTotalRuns(matchStats.getOverData().getTotalRuns() + events.get(i).getEventRuns()
+					                    + events.get(i).getEventExtraRuns() + events.get(i).getEventSubExtraRuns());
 
-						    		
-						    		matchStats.getOverData().setTotalRuns(matchStats.getOverData().getTotalRuns() + events.get(i).getEventRuns());
-								}
-						        break;
-							case CricketUtil.LOG_ANY_BALL:
-					    		matchStats.getOverData().setTotalRuns(matchStats.getOverData().getTotalRuns() + events.get(i).getEventRuns()
-					    				+ events.get(i).getEventExtraRuns()+ events.get(i).getEventSubExtraRuns());
-							    if (!matchStats.getOverData().getThisOverTxt().isEmpty()) {
-							        matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + ",");
-							    }
+					            if (!matchStats.getOverData().getThisOverTxt().isEmpty()) {
+					                matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + ",");
+					            }
 
-							    if(events.get(i).getEventExtra() != null) {
-							    	if (events.get(i).getEventExtra().equals(CricketUtil.WIDE) || events.get(i).getEventExtra().equals(CricketUtil.NO_BALL)) {
-								        if(events.get(i).getEventSubExtra() != null) {
-								        	if (events.get(i).getEventSubExtra().equals(CricketUtil.WIDE) || events.get(i).getEventSubExtra().equals(CricketUtil.NO_BALL)) {
-									            if (!events.get(i).getEventSubExtra().isEmpty() && events.get(i).getEventSubExtraRuns() > 0) {
-									                matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() +
-									                    (events.get(i).getEventRuns() + events.get(i).getEventExtraRuns() + events.get(i).getEventSubExtraRuns()) +
-									                    events.get(i).getEventExtra());
-									            } else {
-									                if (!events.get(i).getEventExtra().equalsIgnoreCase(events.get(i).getEventSubExtra())) {
-									                    matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() +  events.get(i).getEventExtra() + "+" +
-									                        (events.get(i).getEventRuns() + events.get(i).getEventExtraRuns() + events.get(i).getEventSubExtraRuns() > 1 ?
-									                            (events.get(i).getEventRuns() + events.get(i).getEventExtraRuns() + events.get(i).getEventSubExtraRuns()) : "") +
-									                        events.get(i).getEventSubExtra());
-									                } else {
-									                    matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + (events.get(i).getEventRuns() +
-									                    	events.get(i).getEventExtraRuns() + events.get(i).getEventSubExtraRuns()) +  events.get(i).getEventExtra());
-									                }
-									            }
-									        } else if (events.get(i).getEventSubExtra().equals(CricketUtil.LEG_BYE) || events.get(i).getEventSubExtra().equals(CricketUtil.BYE)) {
-									            	matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + events.get(i).getEventExtra() + "+" +
-									            		    (events.get(i).getEventSubExtraRuns() > 1 ? events.get(i).getEventSubExtraRuns() + events.get(i).getEventSubExtra() 
-									            		     : events.get(i).getEventSubExtra()) + (events.get(i).getEventRuns() > 0 ? "+" + events.get(i).getEventRuns() : ""));
+					            if (events.get(i).getEventExtra() != null) {
+					                if (events.get(i).getEventExtra().equals(CricketUtil.WIDE) || events.get(i).getEventExtra().equals(CricketUtil.NO_BALL)) {
+					                    if (events.get(i).getEventSubExtra() != null) {
+					                        if (events.get(i).getEventSubExtra().equals(CricketUtil.WIDE) || events.get(i).getEventSubExtra().equals(CricketUtil.NO_BALL)) {
+					                            if (!events.get(i).getEventSubExtra().isEmpty() && events.get(i).getEventSubExtraRuns() > 0) {
+					                                matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() +
+					                                    (events.get(i).getEventRuns() + events.get(i).getEventExtraRuns() + events.get(i).getEventSubExtraRuns()) +
+					                                    events.get(i).getEventExtra());
+					                            } else {
+					                                if (!events.get(i).getEventExtra().equalsIgnoreCase(events.get(i).getEventSubExtra())) {
+					                                    matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + events.get(i).getEventExtra() + "+" +
+					                                        (events.get(i).getEventRuns() + events.get(i).getEventExtraRuns() + events.get(i).getEventSubExtraRuns() > 1 ?
+					                                            (events.get(i).getEventRuns() + events.get(i).getEventExtraRuns() + events.get(i).getEventSubExtraRuns()) : "") +
+					                                        events.get(i).getEventSubExtra());
+					                                } else {
+					                                    matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + (events.get(i).getEventRuns() +
+					                                        events.get(i).getEventExtraRuns() + events.get(i).getEventSubExtraRuns()) + events.get(i).getEventExtra());
+					                                }
+					                            }
+					                        } else if (events.get(i).getEventSubExtra().equals(CricketUtil.LEG_BYE) || events.get(i).getEventSubExtra().equals(CricketUtil.BYE)) {
+					                            matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + events.get(i).getEventExtra() + "+" +
+					                                (events.get(i).getEventSubExtraRuns() > 1 ? events.get(i).getEventSubExtraRuns() + events.get(i).getEventSubExtra()
+					                                    : events.get(i).getEventSubExtra()) + (events.get(i).getEventRuns() > 0 ? "+" + events.get(i).getEventRuns() : ""));
+					                        } else {
+					                            if (events.get(i).getEventSubExtra().isEmpty()) {
+					                                if (events.get(i).getEventRuns() > 0) {
+					                                    matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + events.get(i).getEventExtra() + "+" + events.get(i).getEventRuns());
+					                                } else {
+					                                    matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + events.get(i).getEventExtra());
+					                                }
+					                            } else {
+					                                if (events.get(i).getEventSubExtra().equalsIgnoreCase(CricketUtil.PENALTY)) {
+					                                    matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + CricketUtil.PENALTY);
+					                                    if (events.get(i).getEventRuns() > 0) {
+					                                        matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + "+" + events.get(i).getEventRuns());
+					                                    }
+					                                } else {
+					                                    if (events.get(i).getEventRuns() > 0) {
+					                                        matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + events.get(i).getEventExtra() + "+" + events.get(i).getEventRuns());
+					                                    } else {
+					                                        matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + events.get(i).getEventExtra());
+					                                    }
+					                                    if (events.get(i).getEventSubExtraRuns() > 0) {
+					                                        matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + "+" + events.get(i).getEventSubExtra() + "+" + events.get(i).getEventSubExtraRuns());
+					                                    } else {
+					                                        matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + "+" + events.get(i).getEventSubExtra());
+					                                    }
+					                                }
+					                            }
+					                        }
+					                    } else {
+					                        if (events.get(i).getEventRuns() > 0) {
+					                            matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + events.get(i).getEventExtra() + "+" + events.get(i).getEventRuns());
+					                        } else {
+					                            matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + events.get(i).getEventExtra());
+					                        }
+					                    }
+					                } else {
+					                    matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + (events.get(i).getEventRuns() > 0 ? events.get(i).getEventRuns() + "+" : "") +
+					                        (events.get(i).getEventSubExtraRuns() > 1 ? events.get(i).getEventSubExtraRuns() : "") + events.get(i).getEventSubExtra());
+					                }
+					            } else {
+					                if (events.get(i).getEventSubExtra().equalsIgnoreCase(CricketUtil.PENALTY)) {
+					                    if (events.get(i).getDoNotIncrementBall().equalsIgnoreCase(CricketUtil.YES)) {
+					                        matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + (events.get(i).getEventRuns() > 0 ? events.get(i).getEventRuns() + "+" : "") +
+					                            (events.get(i).getEventSubExtraRuns() > 1 ? events.get(i).getEventSubExtraRuns() : "") + events.get(i).getEventSubExtra() + "_Y");
+					                    } else {
+					                        matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + (events.get(i).getEventRuns() > 0 ? events.get(i).getEventRuns() + "+" : "") +
+					                            (events.get(i).getEventSubExtraRuns() > 1 ? events.get(i).getEventSubExtraRuns() : "") + events.get(i).getEventSubExtra() + "_N");
+					                    }
+					                } else {
+					                    matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + (events.get(i).getEventRuns() > 0 ? events.get(i).getEventRuns() + "+" : "") +
+					                        (events.get(i).getEventSubExtraRuns() > 1 ? events.get(i).getEventSubExtraRuns() : "") + events.get(i).getEventSubExtra());
+					                }
+					            }
 
-									        } else {
-									        	if(events.get(i).getEventSubExtra().isEmpty()) {
-									        		if(events.get(i).getEventRuns() > 0) {
-									        			 matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + events.get(i).getEventExtra() + "+" + events.get(i).getEventRuns());	
-									        		}else {
-									        			 matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + events.get(i).getEventExtra());		
-									        		}
-									        	}else {
-									        		
-									        		if(events.get(i).getEventSubExtra().equalsIgnoreCase(CricketUtil.PENALTY)) {
-									        			 matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + CricketUtil.PENALTY);
-							    	    				if(events.get(i).getEventRuns() > 0) {
-							    	    					matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() +  "+" +  events.get(i).getEventRuns()); 
-							    			    		}
-							    	    			}else {
-							    	    				if(events.get(i).getEventRuns() > 0) {
-										        			 matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + events.get(i).getEventExtra() + "+" + events.get(i).getEventRuns());	
-										        		}else {
-										        			 matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + events.get(i).getEventExtra());		
-										        		}
-										        		if(events.get(i).getEventSubExtraRuns() > 0) {
-										        			 matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + "+" + events.get(i).getEventSubExtra() + "+" + events.get(i).getEventSubExtraRuns());	
-										        		}else {
-										        			 matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + "+" + events.get(i).getEventSubExtra());		
-										        		}
-			
-							    	    			}							        	}
-									        }
-								        }else {
-								        	if(events.get(i).getEventRuns() > 0) {
-							        			 matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + events.get(i).getEventExtra() + "+" + events.get(i).getEventRuns());	
-							        		}else {
-							        			 matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + events.get(i).getEventExtra());		
-							        		}
-								        }
-								    }else {
-								        matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + (events.get(i).getEventRuns() > 0 ? events.get(i).getEventRuns() + "+" : "") +
-									            (events.get(i).getEventSubExtraRuns() > 1 ? events.get(i).getEventSubExtraRuns() : "") +  events.get(i).getEventSubExtra());
-									 }
-							    }else {
-							    	if(events.get(i).getEventSubExtra().equalsIgnoreCase(CricketUtil.PENALTY)) {
-							    		if(events.get(i).getDoNotIncrementBall().equalsIgnoreCase(CricketUtil.YES)) {
-							    			matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + (events.get(i).getEventRuns() > 0 ? events.get(i).getEventRuns() + "+" : "") +
-										            (events.get(i).getEventSubExtraRuns() > 1 ? events.get(i).getEventSubExtraRuns() : "") +  events.get(i).getEventSubExtra()+"_Y");
-							    		}else {
-							    			matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + (events.get(i).getEventRuns() > 0 ? events.get(i).getEventRuns() + "+" : "") +
-										            (events.get(i).getEventSubExtraRuns() > 1 ? events.get(i).getEventSubExtraRuns() : "") +  events.get(i).getEventSubExtra()+"_N");
-							    		}
-							    	}else {
-							    		matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + (events.get(i).getEventRuns() > 0 ? events.get(i).getEventRuns() + "+" : "") +
-									            (events.get(i).getEventSubExtraRuns() > 1 ? events.get(i).getEventSubExtraRuns() : "") +  events.get(i).getEventSubExtra());
-							    	} 
-							    }
-							    
-							    if (events.get(i).getEventHowOut() != null && !events.get(i).getEventHowOut().isEmpty()) {
-							        matchStats.getOverData().setTotalWickets(matchStats.getOverData().getTotalWickets() + 1);
-							        matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + "+" + CricketUtil.LOG_WICKET);
-							    }
-							    break;
-						    case CricketUtil.LOG_WICKET:
-						    	
-						    	matchStats.getOverData().setTotalRuns(matchStats.getOverData().getTotalRuns() +
-					    			events.get(i).getEventRuns() + events.get(i).getEventExtraRuns()+ events.get(i).getEventSubExtraRuns());
-					    		
-								switch (events.get(i).getEventHowOut().toUpperCase()) {
-								case CricketUtil.ABSENT_HURT: case CricketUtil.RETIRED_HURT: case CricketUtil.CONCUSSED:
-									break;
-								default:
-						    		if(!matchStats.getOverData().getThisOverTxt().isEmpty()) {
-							    		matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + ",");
-							    	}
-									matchStats.getOverData().setTotalWickets(matchStats.getOverData().getTotalWickets() + 1);
-									if(events.get(i).getEventRuns() + events.get(i).getEventExtraRuns() 
-						    			+ events.get(i).getEventSubExtraRuns()>0) {
-										matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + String.valueOf(events.get(i).getEventRuns() + events.get(i).getEventExtraRuns() 
-								    			+ events.get(i).getEventSubExtraRuns()) +"+"+ events.get(i).getEventType());	
-									}else {
-										matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + events.get(i).getEventType());
-									}
-							    	
-									break;
-								}
-				    		    break;						    		
-						        
-							case CricketUtil.NO_BALL: case CricketUtil.BYE: case CricketUtil.LEG_BYE: case CricketUtil.WIDE: case CricketUtil.PENALTY:
-								switch (events.get(i).getEventType()) {
-						    	case CricketUtil.WIDE:case CricketUtil.NO_BALL:
-  
-						    		if(!matchStats.getOverData().getThisOverTxt().isEmpty()) {
-							    		matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + ",");
-							    	}
-							    	
-						    		matchStats.getOverData().setTotalRuns(matchStats.getOverData().getTotalRuns() +
-						    				events.get(i).getEventRuns() + events.get(i).getEventSubExtraRuns());
-						    		
-						    		if(events.get(i).getEventRuns() > 1) {
-						    			matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + String.valueOf((events.get(i).getEventRuns()  
-							    			+ events.get(i).getEventSubExtraRuns())) + events.get(i).getEventType());
-						    		} else {
-						    			matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt()+  events.get(i).getEventType());
-						    		}
-						    		break;
-						    	case CricketUtil.BYE: case CricketUtil.LEG_BYE:
-						    		  
-						    		if(!matchStats.getOverData().getThisOverTxt().isEmpty()) {
-							    		matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + ",");
-							    	}
-							    	
-						    		matchStats.getOverData().setTotalRuns(matchStats.getOverData().getTotalRuns() +
-						    				events.get(i).getEventRuns() + events.get(i).getEventSubExtraRuns());
-						    		
-						    		if(events.get(i).getEventRuns() > 1) {
-						    			matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + String.valueOf((events.get(i).getEventRuns()  
-							    			+ events.get(i).getEventSubExtraRuns())) + events.get(i).getEventType());
-						    		} else {
-						    			matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + events.get(i).getEventRuns() +  events.get(i).getEventType());
-						    		}
-						    		break;	
-						    	case CricketUtil.PENALTY:
-						    		if(!matchStats.getOverData().getThisOverTxt().isEmpty()) {
-							    		matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + ",");
-							    	}
-						    		matchStats.getOverData().setTotalRuns(matchStats.getOverData().getTotalRuns() +
-						    				events.get(i).getEventRuns() + events.get(i).getEventExtraRuns()+ events.get(i).getEventSubExtraRuns());
-						    		
-						    		matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + String.valueOf((events.get(i).getEventRuns() + events.get(i).getEventExtraRuns() 
-						    			+ events.get(i).getEventSubExtraRuns())) + "+" +  events.get(i).getEventType());
-						    		
-						    		break;
-								}
-								break;
-							}
-						}
-					} 
+					            matchStats.getThisOverSpeeds().add(events.get(i).getEventSpeed() == null ? "" : events.get(i).getEventSpeed());
+
+					            if (events.get(i).getEventHowOut() != null && !events.get(i).getEventHowOut().isEmpty()) {
+					                matchStats.getOverData().setTotalWickets(matchStats.getOverData().getTotalWickets() + 1);
+					                matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + "+" + CricketUtil.LOG_WICKET);
+					            }
+
+					            break;
+
+					        case CricketUtil.LOG_WICKET:
+
+					            matchStats.getOverData().setTotalRuns(matchStats.getOverData().getTotalRuns() +
+					                events.get(i).getEventRuns() + events.get(i).getEventExtraRuns() + events.get(i).getEventSubExtraRuns());
+
+					            switch (events.get(i).getEventHowOut().toUpperCase()) {
+					                case CricketUtil.ABSENT_HURT: case CricketUtil.RETIRED_HURT: case CricketUtil.CONCUSSED:
+					                    break;
+
+					                default:
+					                    if (!matchStats.getOverData().getThisOverTxt().isEmpty()) {
+					                        matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + ",");
+					                    }
+
+					                    matchStats.getOverData().setTotalWickets(matchStats.getOverData().getTotalWickets() + 1);
+
+					                    if (events.get(i).getEventRuns() + events.get(i).getEventExtraRuns()
+					                        + events.get(i).getEventSubExtraRuns() > 0) {
+					                        matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + String.valueOf(events.get(i).getEventRuns() + events.get(i).getEventExtraRuns()
+					                            + events.get(i).getEventSubExtraRuns()) + "+" + events.get(i).getEventType());
+					                    } else {
+					                        matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + events.get(i).getEventType());
+					                    }
+
+					                    matchStats.getThisOverSpeeds().add(events.get(i).getEventSpeed() == null ? "" : events.get(i).getEventSpeed());
+
+					                    break;
+					            }
+
+					            break;
+
+					        case CricketUtil.NO_BALL: case CricketUtil.BYE: case CricketUtil.LEG_BYE: case CricketUtil.WIDE: case CricketUtil.PENALTY:
+
+					            switch (events.get(i).getEventType()) {
+					                case CricketUtil.WIDE: case CricketUtil.NO_BALL:
+
+					                    if (!matchStats.getOverData().getThisOverTxt().isEmpty()) {
+					                        matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + ",");
+					                    }
+
+					                    matchStats.getOverData().setTotalRuns(matchStats.getOverData().getTotalRuns() +
+					                        events.get(i).getEventRuns() + events.get(i).getEventSubExtraRuns());
+
+					                    if (events.get(i).getEventRuns() > 1) {
+					                        matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + String.valueOf((events.get(i).getEventRuns()
+					                            + events.get(i).getEventSubExtraRuns())) + events.get(i).getEventType());
+					                    } else {
+					                        matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + events.get(i).getEventType());
+					                    }
+
+					                    matchStats.getThisOverSpeeds().add(events.get(i).getEventSpeed() == null ? "" : events.get(i).getEventSpeed());
+
+					                    break;
+
+					                case CricketUtil.BYE: case CricketUtil.LEG_BYE:
+
+					                    if (!matchStats.getOverData().getThisOverTxt().isEmpty()) {
+					                        matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + ",");
+					                    }
+
+					                    matchStats.getOverData().setTotalRuns(matchStats.getOverData().getTotalRuns() +
+					                        events.get(i).getEventRuns() + events.get(i).getEventSubExtraRuns());
+
+					                    if (events.get(i).getEventRuns() > 1) {
+					                        matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + String.valueOf((events.get(i).getEventRuns()
+					                            + events.get(i).getEventSubExtraRuns())) + events.get(i).getEventType());
+					                    } else {
+					                        matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + events.get(i).getEventRuns() + events.get(i).getEventType());
+					                    }
+
+					                    matchStats.getThisOverSpeeds().add(events.get(i).getEventSpeed() == null ? "" : events.get(i).getEventSpeed());
+
+					                    break;
+
+					                case CricketUtil.PENALTY:
+
+					                    if (!matchStats.getOverData().getThisOverTxt().isEmpty()) {
+					                        matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + ",");
+					                    }
+
+					                    matchStats.getOverData().setTotalRuns(matchStats.getOverData().getTotalRuns() +
+					                        events.get(i).getEventRuns() + events.get(i).getEventExtraRuns() + events.get(i).getEventSubExtraRuns());
+
+					                    matchStats.getOverData().setThisOverTxt(matchStats.getOverData().getThisOverTxt() + String.valueOf((events.get(i).getEventRuns() + events.get(i).getEventExtraRuns()
+					                        + events.get(i).getEventSubExtraRuns())) + "+" + events.get(i).getEventType());
+
+					                    matchStats.getThisOverSpeeds().add(events.get(i).getEventSpeed() == null ? "" : events.get(i).getEventSpeed());
+
+					                    break;
+					            }
+
+					            break;
+					    }
+					}
 					
 					//Innings comparision
 					if(!typeOfStats.contains("INNING_COMPARE")) {
