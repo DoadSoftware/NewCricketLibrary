@@ -244,6 +244,10 @@ public int getBatsmanSixesSortData() {
 	return 1000 * this.getSixes() - this.getInnings();
 }
 
+public int getBatsmanNinesSortData() {
+	return 1000 * this.getNines() - this.getInnings();
+}
+
 public int getBowlerDotsSortData() {
 	return 1000 * this.getDots() - this.getInnings();
 }

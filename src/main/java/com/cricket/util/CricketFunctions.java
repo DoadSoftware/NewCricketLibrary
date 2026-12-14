@@ -9479,6 +9479,7 @@ public class CricketFunctions {
 		//int teamid = -1;
 		List<BestStats> log_50_50 = new ArrayList<BestStats>();
 		List<Player> playerAll = cricketService.getAllPlayer();
+		int teamid = -1;
 		
 		switch(typeOfExtraction) {
 		case "COMBINED_PAST_CURRENT_MATCH_DATA":
@@ -9491,20 +9492,19 @@ public class CricketFunctions {
 						log_50_50.add(new BestStats(mtch.getPlayerId(), playerAll.get(mtch.getPlayerId()-1), mtch.getOpponentTeam(), 
 								mtch.getMatchFileName(), mtch.getCr_runs(), mtch.getCr_wickets()));
 					}else {
-//						teamid = -1;
-//						for(int k=0;k<=log_50_50.size()-1;k++) {
-//							if(log_50_50.get(k).getTeamId() == playerAll.get(mtch.getPlayerId()-1).getTeamId()) {
-//								teamid = k;
-//								break;
-//							}
-//						}
-//						if(teamid > 0) {
-//							log_50_50.get(teamid).setMatches(log_50_50.get(teamid).getMatches()+1);
-//							log_50_50.get(teamid).setChallengeRuns(log_50_50.get(teamid).getChallengeRuns() + mtch.getCr_runs());
-//							break;
-//						}else {
-//							log_50_50.add(new BestStats(playerAll.get(mtch.getPlayerId()-1).getTeamId(), 1, mtch.getCr_runs()));
-//						}
+						for(int k=0;k<=log_50_50.size()-1;k++) {
+							if(log_50_50.get(k).getTeamId() == playerAll.get(mtch.getPlayerId()-1).getTeamId()) {
+								teamid = k;
+								break;
+							}
+						}
+						if(teamid > 0) {
+							log_50_50.get(teamid).setMatches(log_50_50.get(teamid).getMatches()+1);
+							log_50_50.get(teamid).setChallengeRuns(log_50_50.get(teamid).getChallengeRuns() + mtch.getCr_runs());
+							break;
+						}else {
+							log_50_50.add(new BestStats(playerAll.get(mtch.getPlayerId()-1).getTeamId(), 1, mtch.getCr_runs()));
+						}
 					}
 				}
 			}
@@ -9526,21 +9526,20 @@ public class CricketFunctions {
 						log_50_50.add(new BestStats(Integer.valueOf(log_fifty_data.get(i).split(",")[0]), playerAll.get(Integer.valueOf(log_fifty_data.get(i).split(",")[0])-1), 
 								null, null, Integer.valueOf(log_fifty_data.get(i).split(",")[2]), Integer.valueOf(log_fifty_data.get(i).split(",")[3])));
 					}else {
-//						teamid = -1;
-//						for(int k=0;k<=log_50_50.size()-1;k++) {
-//							if(log_50_50.get(k).getTeamId() == playerAll.get(Integer.valueOf(log_fifty_data.get(i).split(",")[0])-1).getTeamId()) {
-//								teamid = k;
-//								break;
-//							}
-//						}
-//						if(teamid > 0) {
-//							log_50_50.get(teamid).setMatches(log_50_50.get(teamid).getMatches()+1);
-//							log_50_50.get(teamid).setChallengeRuns(log_50_50.get(teamid).getChallengeRuns() + Integer.valueOf(log_fifty_data.get(i).split(",")[2]));
-//							break;
-//						}else {
-//							log_50_50.add(new BestStats(playerAll.get(Integer.valueOf(log_fifty_data.get(i).split(",")[0])-1).getTeamId(), 1, 
-//									Integer.valueOf(log_fifty_data.get(i).split(",")[2])));
-//						}
+						for(int k=0;k<=log_50_50.size()-1;k++) {
+							if(log_50_50.get(k).getTeamId() == playerAll.get(Integer.valueOf(log_fifty_data.get(i).split(",")[0])-1).getTeamId()) {
+								teamid = k;
+								break;
+							}
+						}
+						if(teamid > 0) {
+							log_50_50.get(teamid).setMatches(log_50_50.get(teamid).getMatches()+1);
+							log_50_50.get(teamid).setChallengeRuns(log_50_50.get(teamid).getChallengeRuns() + Integer.valueOf(log_fifty_data.get(i).split(",")[2]));
+							break;
+						}else {
+							log_50_50.add(new BestStats(playerAll.get(Integer.valueOf(log_fifty_data.get(i).split(",")[0])-1).getTeamId(), 1, 
+									Integer.valueOf(log_fifty_data.get(i).split(",")[2])));
+						}
 					}
 				}
 			}
